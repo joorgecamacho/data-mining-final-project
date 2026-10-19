@@ -1,0 +1,55 @@
+{
+  "n_observations": 74,
+  "changepoints": {
+    "n_bkps": 4,
+    "dates": [
+      "2023-08-25",
+      "2023-10-30",
+      "2024-03-05",
+      "2025-01-13"
+    ],
+    "days_from_transplant": [
+      -76,
+      -10,
+      117,
+      431
+    ],
+    "adjusted_rand_index": 0.9757
+  },
+  "pca": {
+    "pc1_variance": 0.5051,
+    "pc2_variance": 0.2779,
+    "cumulative_variance": 0.783,
+    "loadings": {
+      "PC1_Loading": {
+        "hemoglobina": 0.525,
+        "neutrofils": 0.482,
+        "limfocits": -0.27,
+        "plaquetes": 0.648
+      },
+      "PC2_Loading": {
+        "hemoglobina": 0.536,
+        "neutrofils": -0.051,
+        "limfocits": 0.841,
+        "plaquetes": -0.045
+      }
+    },
+    "kmeans_silhouette": 0.4839,
+    "kmeans_davies_bouldin": 0.6783
+  },
+  "kinetics": {
+    "Neutrophil Engraftment (ANC >= 0.5)": 33,
+    "Neutrophil Physiological Normal (ANC >= 2.0)": 36,
+    "Platelet Transfusion Independence (PLT >= 20)": 33,
+    "Platelet Hemostatic Safety (PLT >= 50)": 40,
+    "Platelet Physiological Normal (PLT >= 140)": 63,
+    "Hemoglobin Transfusion Escape (Hb >= 10.0)": 117,
+    "Hemoglobin Physiological Normal (Hb >= 13.0)": 176,
+    "Lymphocyte Inception (Lymph >= 0.5)": 60,
+    "Lymphocyte Adaptive Competence (Lymph >= 1.2)": 666
+  },
+  "anomaly_detection": {
+    "isolation_forest_count": 6,
+    "lof_count": 6
+  }
+}

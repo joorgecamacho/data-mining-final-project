@@ -1,0 +1,37 @@
+# Environments
+.venv/
+env/
+venv/
+ENV/
+
+# Sensitive raw hospital records (Strict GDPR & Patient Privacy Compliance)
+Informes/
+*.pdf.bak
+
+# Scratch scripts and intermediate prototyping
+scratch/
+
+# Python & Jupyter caches
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.ipynb_checkpoints/
+.DS_Store
+*/.DS_Store
+
+# LaTeX temporary artifacts
+*.aux
+*.bbl
+*.blg
+*.log
+*.out
+*.toc
+*.synctex.gz
+paper/*.aux
+paper/*.bbl
+paper/*.blg
+paper/*.log
+paper/*.out
+paper/*.toc
+paper/*.synctex.gz
