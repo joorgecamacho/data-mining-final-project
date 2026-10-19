@@ -12,7 +12,7 @@
 
 In June 2023, right at the end of my third year of engineering at UPF, a routine checkup revealed severe pancytopenia. Within two weeks, I was diagnosed with **severe aplastic anemia**—an autoimmune bone marrow failure syndrome where the marrow halts blood production. In November 2023, after five months surviving on frequent blood and platelet transfusions, I was admitted to the Hematology Isolation Unit at **Hospital Universitari Vall d'Hebron** (under the care of Dr. Olga Salamero) to undergo an **allogeneic hematopoietic stem cell transplantation (HSCT)** from an HLA-matched donor. I spent two months in an isolation room and three subsequent years in outpatient hematological monitoring.
 
-This pet project analyzes that personal medical experience using the techniques learned in *Mining of Massive Datasets*. By extracting and structuring **162 longitudinal laboratory reports** spanning **July 2022 to September 2026**, I created an open-source, de-identified dataset covering 87 testing dates to study the mathematics of my own hematopoietic reconstitution.
+This pet project analyzes that personal medical experience using the techniques learned in *Mining of Massive Datasets*. By extracting and structuring **162 longitudinal laboratory reports** spanning **July 2022 to September 2026**, I created an open-source, de-identified dataset covering 74 complete hemogram dates to study the mathematics of my own hematopoietic reconstitution.
 
 ### Core Research Questions
 1. **Unsupervised Regime Discovery**: Can non-parametric change point detection discover clinical transplant milestones (onset $\rightarrow$ nadir $\rightarrow$ engraftment $\rightarrow$ stabilization) without medical supervision?
@@ -26,12 +26,12 @@ This pet project analyzes that personal medical experience using the techniques 
 
 | Clinical Landmark / Metric | Empirical Result | Clinical & Biological Significance |
 | :--- | :--- | :--- |
-| **Analyzed Reports / Dates** | **162 PDFs / 87 Days** | Dense longitudinal time series spanning 4 years ($480$ days pre-HSCT to $+1033$ days post-HSCT). |
+| **Analyzed Reports / Dates** | **162 PDFs / 74 Hemograms** | Dense longitudinal time series spanning 4 years ($-469$ days pre-HSCT to $+1044$ days post-HSCT). |
 | **Neutrophil Engraftment ($ANC \ge 0.5 \times 10^9/\text{L}$)** | **Day $+22$** | Rapid donor myeloid sprout fulfilling EBMT engraftment criteria ($ANC \ge 2.0$ at Day $+25$). |
 | **Platelet Independence ($PLT \ge 20 \times 10^9/\text{L}$)** | **Day $+22$** | Cessation of prophylactic platelet transfusions; full normalization ($PLT \ge 140$) at Day $+52$. |
 | **Erythroid Normalization ($Hb \ge 13.0\text{ g/dL}$)** | **Day $+165$** | 5.5-month delay governed by the 120-day circulating lifespan of transfused erythrocytes. |
 | **Lymphoid Maturation ($Lymph \ge 1.2 \times 10^9/\text{L}$)** | **Day $+655$** | Protracted adaptive immune recovery ($\approx 1.8$ years) due to thymic education. |
-| **Unsupervised Changepoints (KernelCPD)** | **4 Breaks ($ARI=0.88$)** | Autonomously detects Aplasia Onset (Day $-87$), Conditioning (Day $-21$), Acute Exit (Day $+106$), and Homeostasis (Day $+420$). |
+| **Unsupervised Changepoints (KernelCPD)** | **4 Breaks ($\text{ARI}=0.976$)** | Autonomously detects SAA Collapse (Day $-76$), UTAH Conditioning (Day $-10$), Transfusion Independence (Day $+117$), and Homeostasis (Day $+431$). |
 | **PCA Phase Portrait** | **$78.3\%$ Variance (2 PCs)** | Captures a closed hysteresis loop from health to aplastic collapse and homeostatic return. |
 | **Donor Chimerism ($STR\text{-}PCR$)** | **$100\%$ Full Donor** | Confirms complete donor engraftment (donor karyotype $46,\text{XX}[20]$) sustained through 2026. |
 | **Anomaly Detection (Isolation Forest)** | **6 Outliers ($8.1\%$)** | Flags supratherapeutic Cyclosporine ($399\text{ ng/mL}$) and an EBV viral reactivation episode (Day $+694$). |
@@ -48,7 +48,7 @@ data-mining-final-project/
 ├── concept_note_slide.pdf / .png  # Course pre-delivery milestone slide
 ├── data/
 │   ├── analiticas_raw.csv         # 162 raw parsed report records (de-identified)
-│   ├── analiticas.csv             # 87 daily-aggregated multi-modal time series
+│   ├── analiticas.csv             # 74 daily-aggregated multi-modal time series
 │   ├── analiticas_mined.csv       # Enriched dataset with PCA, clusters & anomaly scores
 │   ├── data_dictionary.md         # Full clinical variable dictionary & normal ranges
 │   └── mining_summary.json        # Machine-readable numerical metrics summary
@@ -107,7 +107,7 @@ python src/generate_figures.py
 ```
 
 ### Step 5: Compile Academic Paper (Optional)
-The 3-page paper is written in IEEE conference format in `paper/main.tex`. It can be compiled locally or directly uploaded to Overleaf:
+The 4-page paper is written in IEEE conference format in `paper/main.tex`. It can be compiled locally or directly uploaded to Overleaf:
 ```bash
 cd paper
 make
