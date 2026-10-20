@@ -8,6 +8,11 @@
 \usepackage{microtype}
 \usepackage{url}
 
+% Allow inline (non-floating) table captions with native IEEEtran styling
+\makeatletter
+\newcommand{\settablecap}{\def\@captype{table}}
+\makeatother
+
 \begin{document}
 
 % =========================================================================
@@ -41,9 +46,19 @@ Aplastic Anemia, Bone Marrow Transplant, Change Point Detection, Lineage Kinetic
 % UPF Rule: "what are your motivations and objectives, and how is this connected to you as an individual"
 % =========================================================================
 \section{Goals and Personal Motivation}
-In June 2023, towards the end of my first year of engineering at UPF, I was diagnosed with idiopathic bone marrow aplasia (severe aplastic anemia~\cite{brodsky2005aplastic})---my bone marrow had essentially stopped producing blood cells. After five months sustained by frequent blood transfusions, I was admitted to the Advanced Therapies Unit in Hematology (UTAH) at Hospital Universitari Vall d'Hebron. There, following seven days of preparatory immuno-ablative conditioning chemotherapy, I received an allogeneic bone marrow transplant from my mother, who remarkably turned out to be a complete 12/12 HLA match---an extraordinarily rare genetic occurrence for a parental donor ($\sim 1$--$3\%$ probability). I remained in an isolation room designed to protect my completely defenseless immune system from pathogens until my hospital discharge on December 5, 2023, watching daily blood draws dictate whether I needed emergency transfusions or was progressing toward recovery.
+At the end of my first year of engineering at UPF, I was diagnosed with severe idiopathic aplastic anemia. My immune system started attacking my bone marrow, causing it to stop producing blood cells. Suddenly I was dependent on blood transfusions and highly prone to infections. Finally, I was admitted to the Advanced Hematology Therapies Unit (UTAH) at Vall d'Hebron Hospital. Over the following 7 days, I received conditioning chemotherapy for the final treatment: a bone marrow transplant. The donor turned out to be my mother, a 12/12 HLA match (a rare occurrence that happens only 1--3\% of the time). I stayed in an isolated room, was transplanted on November 9, 2023, also called \textbf{Day 0}, and was discharged from the hospital on December 5, still having a long way to go towards complete recovery.
 
-When tasked with creating a personal project for our Data Mining course, I realized I possessed an unusual personal dataset: 162 laboratory reports documenting four years of my hematological recovery (2022--2026). As an engineering student who lived through this firsthand, my goal is to evaluate whether the unsupervised techniques studied in class---changepoint detection and dimensionality reduction---can faithfully reconstruct the trajectory and true biological milestones of my clinical recovery directly from raw data, without medical supervision.
+When we were told to do this pet project for the Data Mining course, I noticed I had a pretty dense dataset consisting of all the different tests I have had over these years. 162 laboratory reports document my hematological recovery (2022--2026). My goal is to evaluate whether unsupervised techniques are able to reconstruct the trajectories and milestones of my medical recovery without medical supervision or any kind of labels, directly from the raw data.
+
+% =========================================================================
+% FIGURE 1: Placed early in source so LaTeX puts it at the top of Page 2
+% =========================================================================
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.98\textwidth]{fig1_hematological_timeline.pdf}
+\caption{Four-year longitudinal hematological recovery trajectory (2022--2026, $N=74$ clinical blood tests) centered on allogeneic bone marrow transplantation (Day 0, November 9, 2023). Top panel: Erythroid lineage with physiological male reference band and transfusion-dependence nadir. Middle panel: Myeloid and lymphoid reconstitution highlighting the EBMT neutrophil engraftment threshold ($0.5 \times 10^9/\text{L}$) and post-transplant recovery. Bottom panel: Platelet recovery crossing the critical hemostatic threshold ($20 \times 10^9/\text{L}$) and safe outpatient counts ($140$--$400 \times 10^9/\text{L}$). Top header: Key clinical milestones.}
+\label{fig:timeline}
+\end{figure*}
 
 % =========================================================================
 % SECTION 2: DATASET COLLECTION AND PREPROCESSING (Target: ~0.5 pages)
@@ -52,14 +67,12 @@ When tasked with creating a personal project for our Data Mining course, I reali
 \section{Dataset Collection and Preprocessing}
 
 \subsection{Data Extraction}
-From my medical records, I collected exactly 162 PDF reports from blood tests between July 2022 and September 2026. Most of these were complete hemograms, which report the counts of different blood cells (red blood cells, white blood cells, and platelets), while others reported immunosuppressive drug concentrations, such as cyclosporine~A.
-
-The first step to analyze these data was to extract the relevant information from the PDFs. I used the \texttt{pypdf} library to extract the text from each document, and then applied regular expressions to capture the dates and numerical values of the biomarkers across varying laboratory formats. Through this procedure, I extracted 14 core quantitative biomarkers: \textbf{Erythroid lineage:} Hemoglobin (Hb), hematocrit (Hct), red blood cell count (RBC), mean corpuscular volume (MCV), and red cell distribution width (RDW/ADE); \textbf{White blood cells:} Total leukocytes (WBC), absolute neutrophil count (ANC), lymphocytes, monocytes, eosinophils, and basophils; \textbf{Platelet lineage:} Platelet count (PLT) and mean platelet volume (MPV); and \textbf{Pharmacological monitoring:} Cyclosporine~A levels. In addition, I computed the neutrophil-to-lymphocyte ratio (NLR) as an immune reconstitution index~\cite{zahorec2021neutrophil} and calculated the elapsed days relative to the transplant date ($t = 0$ on November 9, 2023).
+I collected 162 PDF reports from July 2022 to September 2026. The majority are blood tests containing a complete hemogram (counting of red blood cells, white blood cells and platelets), while others contained other kind of information such as level of immunosuppressive drugs concentrations (Cyclosporine). I extracted the relevant information from these files using the \textit{pypdf} Python library and combining that to regular expressions. From this process I selected and extracted 14 different biomarkers. \textbf{Erythroid lineage:} Hemoglobin (Hb), hematocrit (Hct), red blood cell count (RBC), mean corpuscular volume (MCV), and red cell distribution width (RDW/ADE); \textbf{White blood cells:} Total leukocytes (WBC), absolute neutrophil count (ANC), lymphocytes, monocytes, eosinophils, and basophils; \textbf{Platelet lineage:} Platelet count (PLT) and mean platelet volume (MPV); and \textbf{Pharmacological monitoring:} Cyclosporine~A levels. In addition, I computed the neutrophil-to-lymphocyte ratio (NLR) as an immune reconstitution index~\cite{zahorec2021neutrophil} and calculated the elapsed days relative to the transplant date ($t = 0$ on November 9, 2023).
 
 \subsection{Data Consolidation and Preprocessing}
-Because clinical workflows frequently generated multiple distinct laboratory reports on the same calendar day (such as a morning hemogram and a separate afternoon immunosuppression test), I consolidated the extracted records by merging reports from identical dates into single daily observation vectors across 96 unique calendar dates. Of these, 74 dates contained quantitative complete blood count measurements, constituting the finalized analytical dataset; the remaining 22 dates corresponded to qualitative reports (such as microbiological PCRs or morphology smears) and were excluded.
+On a single day, I could generate multiple reports. Therefore I merged the reports from the same date into a single data observation. The result is a dataset containing 87 unique calendar dates, with 74 from complete blood measurements. The remaining 13 contained qualitative reports such as PCRs or morphology smears. Regarding the preprocessing of this dataset, it contains some missing data and issues with different biomarker magnitudes. Measurements of cyclosporine are missing before Day 0 and also after the drug cessation in late 2024. These are Missing Not At Random cases (MNAR)~\cite{aggarwal2015data}. Finally, as the raw biomarker magnitudes have several different orders of magnitude (e.g., platelets $\approx 10^2 \times 10^9/\text{L}$ versus lymphocytes $\approx 1.0 \times 10^9/\text{L}$), all features were standardized to zero mean and unit variance ($Z$-score scaling) before using them to fit unsupervised algorithms, ensuring balanced contribution across all cell lineages. Finally I needed to add a ground truth to evaluate the unsupervised models in the future. Then, I labeled all data points based on my personal experience  and the post-transplantation recovery framework from the EBMT guidelines~\cite{ebmt2022guidelines}. The guidelines define five canonical clinical phases, which are denoted in the dataset and figures as: \textit{Baseline}, \textit{Aplasia} (severe marrow failure and conditioning), \textit{Engraftment} (acute post-transplant window), \textit{Consolidation} (immunosuppressive tapering), and \textit{Homeostasis} (long-term stabilization).
 
-Regarding missing data, Cyclosporine~A measurements are absent prior to Day 0 and following medical drug cessation in late 2024. In contrast to random missingness (MCAR), these null values represent a classic Missing Not At Random (MNAR) pattern~\cite{aggarwal2015data} dictated by the clinical protocol. Finally, because raw biomarker magnitudes span several orders of magnitude (e.g., platelets $\approx 10^2 \times 10^9/\text{L}$ versus lymphocytes $\approx 1.0 \times 10^9/\text{L}$), all features were standardized to zero mean and unit variance ($Z$-score scaling) prior to deploying unsupervised algorithms, ensuring balanced contribution across all cell lineages.
+
 
 
 % =========================================================================
@@ -67,27 +80,23 @@ Regarding missing data, Cyclosporine~A measurements are absent prior to Day 0 an
 % =========================================================================
 \section{Exploratory Data Analysis and Timeline Profiling}
 
-\begin{figure*}[t]
-\centering
-\includegraphics[width=0.98\textwidth]{fig1_hematological_timeline.pdf}
-\caption{Four-year longitudinal hematological recovery trajectory (2022--2026, $N=74$ clinical blood tests) centered on allogeneic bone marrow transplantation (Day 0, November 9, 2023). Top panel: Erythroid lineage with physiological male reference band and transfusion-dependence nadir. Middle panel: Myeloid and lymphoid reconstitution highlighting the EBMT neutrophil engraftment threshold ($0.5 \times 10^9/\text{L}$) and post-transplant recovery. Bottom panel: Platelet recovery crossing the critical hemostatic threshold ($20 \times 10^9/\text{L}$) and safe outpatient counts ($140$--$400 \times 10^9/\text{L}$). Top header: Key clinical milestones.}
-\label{fig:timeline}
-\end{figure*}
-
 \subsection{Disease Debut and Hospital Sampling Dynamics}
-A longitudinal timeline requires establishing when the pathological process truly originated. In July 2022, my biomarkers reflected complete physiological homeostasis (Hb $15.5\text{ g/dL}$, PLT $168 \times 10^9/\text{L}$, WBC $4.2 \times 10^9/\text{L}$). Following a 9-month asymptomatic interval, testing resumed in April--May 2023, revealing that bone marrow failure was already silently progressing: platelets had dropped subclinically to $103 \times 10^9/\text{L}$ and neutrophils to $1.3 \times 10^9/\text{L}$. However, circulating hemoglobin remained artificially preserved at $14.0\text{ g/dL}$, masked by the 120-day physiological lifespan of mature erythrocytes. On June 30, 2023, the marrow reached a catastrophic tipping point: platelets plunged to $55 \times 10^9/\text{L}$, triggering urgent hospitalization and a definitive diagnosis of severe aplastic anemia~\cite{brodsky2005aplastic}.
+In July 2022, all my blood biomarkers were within normal limits, showing that I was in physiological homeostasis (Hb $15.5\text{ g/dL}$, PLT $168 \times 10^9/\text{L}$, WBC $4.2 \times 10^9/\text{L}$). The next tests in April--May 2023 already showed something was happening: platelets and neutrophils had already dropped, and bone marrow failure had started to progress. Hemoglobin remained within normal levels, but that was likely due to the 120-day lifespan of red blood cells (erythrocytes). On June 30, 2023, a new test showed an inflection point of bone marrow failure: platelets dropped to $55 \times 10^9/\text{L}$, triggering urgent hospitalization for a definitive diagnosis of severe aplastic anemia~\cite{brodsky2005aplastic}.
 
-The interval between blood tests was directly dictated by my clinical condition at each moment, so the sampling time $\Delta t = \text{date}_i - \text{date}_{i-1}$ was constantly changing based on how I was doing. During acute aplasia and isolation in the UTAH unit, doctors drew blood daily ($\Delta t \approx 1$--$2$ days) to monitor if I needed urgent transfusions. After being discharged on Day +26, checkups spaced out to weekly and bi-weekly visits, and today I only need routine checkups every six months (up to $271$ days, with an overall median of $7$ days).
+The frequency of the blood tests adapted to each clinical stage I experienced. The sampling interval $\Delta t$ changed based on my condition. During the acute aplasia phase and my hospital isolation, doctors drew blood daily to keep the need for urgent transfusions under control. After being discharged from the main hospitalization (in the UTAH), the tests were progressively spaced out to weekly, then bi-weekly, until the present, where I undergo one every 6 months. The median sampling interval was 7 days.
 
 \subsection{Multi-Lineage Recovery Trajectory}
-Looking at the longitudinal timeline (Fig.~\ref{fig:timeline}), we observe distinct physiological recovery speeds across lineages. \textbf{Red Blood Cells (Top Panel):} Hemoglobin deteriorated rapidly into sharp oscillations around $8.0\text{ g/dL}$ reflecting transfusion dependence. Because my mother had a different blood type, erythroid engraftment was delayed, making red cells the slowest line to enter the normal band in spring 2024. \textbf{Defenses / White Cells (Middle Panel):} Chemotherapy conditioning wiped out white cells to zero, but innate neutrophils recovered fastest, crossing the EBMT safety threshold ($0.5 \times 10^9/\text{L}$)~\cite{ebmt2022guidelines} in three weeks and permitting discharge on Day $+26$. Subsequent spikes up to $16.0 \times 10^9/\text{L}$ reflected rescue Filgrastim (G-CSF) injections. \textbf{Platelets (Bottom Panel):} Platelets collapsed to an alarming nadir of $5 \times 10^9/\text{L}$ requiring urgent apheresis transfusions. After Day 0, they crossed the safety mark ($20 \times 10^9/\text{L}$) at Day $+54$ and settled into a stable plateau around $120$--$140 \times 10^9/\text{L}$.
+By observing Fig.~\ref{fig:timeline}, we can easily see how each lineage shows different recovery speeds. \textbf{Red Blood Cells Panel:} Hemoglobin decreased quickly, into sharp oscillations around $8.0\text{ g/dL}$. That shows the transfusion dependence. This lineage was the last to recover from the grafting of my mother's cells; that was due to the difference in blood type between us. So red blood cells reached normality in spring 2024. \textbf{White Blood Cells Panel:} Chemotherapy conditioning wiped all these cells taking them to 0. On the other hand they were the first to recover. They crossed the EBMT safety threshold ($0.5 \times 10^9/\text{L}$)~\cite{ebmt2022guidelines} in three weeks and I went back home on Day $+26$. \textbf{Platelets Panel:} They collapsed into a very alarming low level of $5 \times 10^9/\text{L}$ requiring urgent platelet transfusions. They crossed the safety mark ($20 \times 10^9/\text{L}$) at Day $+54$ and settled into a stable level around $120$--$140 \times 10^9/\text{L}$. In both the red and white cell series, the observed spikes are due to clinical interventions: transfusions and marrow-stimulating therapy for the red lineage, and rescue Filgrastim (G-CSF) administration for the white cell surges.
+
 
 \subsection{Cross-Lineage Correlations}
-Analyzing the correlation matrix across all 14 biomarkers revealed four key insights prior to dimensionality reduction. First, intra-lineage features showed near-perfect collinearity (e.g., Hemoglobin vs. Hematocrit, $r = 1.00$), allowing us to eliminate redundant variables without information loss. Second, an inverse relationship between platelet count and mean platelet volume (MPV, $r = -0.61$) reflected how the exhausted marrow released abnormally large platelets to compensate for low numbers. Third, Cyclosporine~A actively suppressed adaptive lymphocytes ($r = -0.60$), which only reconstituted as the medication was tapered off in 2024. Finally, neutrophils and lymphocytes showed virtually no correlation ($r = -0.18$), proving that innate and adaptive immunity recover along decoupled biological timelines---providing the orthogonal signals required for Principal Component Analysis (PCA).
+I generated the correlation matrix for 13 selected features (including the derived NLR index, excluding invariant basophils and eosinophils). I extracted some interesting conclusions for dimensionality reduction. The biomarkers from the same lineage show near-perfect collinearity, allowing us to eliminate redundant variables. There is an inverse relationship between platelet count and their volume (MPV, $r = -0.61$). When the bone marrow is not working as it should, it produces fewer of them, but bigger. Cyclosporine and lymphocytes have a correlation of $r = -0.60$, which is normal because the drug is meant to suppress them. Looking inside the immune lineage, neutrophils and lymphocytes (innate and adaptive immunity) show almost no correlation, demonstrating that their recovery and clinical processes are decoupled, being therefore useful for PCA.
+
 
 % =========================================================================
 % SECTION 4: UNSUPERVISED MACHINE LEARNING MODELS
 \section{Unsupervised Machine Learning and Modeling}
+
 The goal of this section is to evaluate whether unsupervised machine learning techniques can understand and identify my clinical recovery process and autonomously label its physiological phases.
 
 \begin{figure*}[t]
@@ -98,22 +107,28 @@ The goal of this section is to evaluate whether unsupervised machine learning te
 \end{figure*}
 
 \subsection{Unsupervised Discovery of Clinical Phases}
-To evaluate whether my biological phases could be autonomously identified without clinical labels, we applied Kernel Change Point Detection (Kernel CPD)~\cite{truong2020selective} to the standardized multi-lineage matrix $\mathbf{X}_{\text{scaled}} \in \mathbb{R}^{74 \times 4}$. 
+The selected unsupervised technique for evaluating if it can autonomously identify the disease phases is Kernel Change Point Detection (Kernel CPD)~\cite{truong2020selective} applied to the standardized multi-lineage matrix $\mathbf{X}_{\text{scaled}} \in \mathbb{R}^{74 \times 4}$.
 
-Standard changepoint methods (such as linear PELT~\cite{killick2012optimal}) only work well when data is clean and stationary. In our dataset, the conditions of the disease make the data very irregular, with frequent blood and platelet transfusions creating abrupt spikes that would mislead traditional linear models.
+Standard change point methods work well for stationary and clean data (such as linear PELT~\cite{killick2012optimal}). Our dataset does not apply those conditions. The medical data of patients is usually noisy and irregular. In my dataset frequent blood and platelet transfusions create abrupt spikes that would mislead traditional linear models.
 
 To overcome this, Kernel CPD projects observations into a higher-dimensional space using an RBF kernel function:
 \begin{equation}
 k(\mathbf{x}_i, \mathbf{x}_j) = \exp(-\gamma \|\mathbf{x}_i - \mathbf{x}_j\|^2)
 \end{equation}
-Instead of simply checking if the numerical average jumps, the model measures how much pairs of days resemble each other across all four cell lines simultaneously. This allows the algorithm to detect sustained shifts in the multi-cell distribution while remaining robust against isolated transfusion spikes.
+Instead of checking if the numerical average changes, the model pairs days and measures how similar they are across the four cell lines (erythroid Hb, platelets, myeloid neutrophils, and lymphoid lymphocytes). This allows the model to detect shifts in the multi-cell distribution while remaining robust against irregularities and noise.
 
-Configured with $K=4$ structural breakpoints, dynamic programming optimization uncovered four clinically definitive transition dates: \textbf{1) August 25, 2023 (Day $-76$):} Abrupt collapse into severe aplasia and transfusion dependence; \textbf{2) October 30, 2023 (Day $-10$):} Admission to the UTAH isolation ward and initiation of conditioning chemotherapy; \textbf{3) March 5, 2024 (Day $+117$):} Emergence from acute vulnerability, closely matching the EBMT Day $+100$ milestone; and \textbf{4) January 13, 2025 (Day $+431$):} Final consolidation into full donor homeostasis following Cyclosporine~A cessation. Evaluating the unsupervised clustering against clinical ground-truth phases yielded an \textbf{Adjusted Rand Index (ARI) of $0.9757$}, proving near-perfect agreement between autonomous mathematical changepoints and real biological milestones (Fig.~\ref{fig:unsupervised_models}A and Table~\ref{tab:phases}).
+We configured the model with $K=4$ breakpoints, the algorithm discovered four clinically definitive transition dates: \textbf{1) August 25, 2023 (Day $-76$):} The collapse into severe aplasia and transfusion dependence; \textbf{2) October 30, 2023 (Day $-10$):} Admission to the UTAH; \textbf{3) March 5, 2024 (Day $+117$):} Exit from acute post-transplant vulnerability and achievement of transfusion independence, matching the EBMT Day $+100$ milestone; and \textbf{4) January 13, 2025 (Day $+431$):} Final consolidation into full donor homeostasis following Cyclosporine cessation.
 
-\begin{table}[t]
+To understand the performance of the model, we check against the clinical ground-truth phases. It shows an \textbf{Adjusted Rand Index (ARI) of $0.9757$}, this is an almost perfect agreement between the model and the real medical milestones (Fig.~\ref{fig:unsupervised_models}A and Table~\ref{tab:phases}).
+
+\vspace{0.4em}
+\noindent
+\begin{minipage}{\columnwidth}
 \centering
+\settablecap
 \caption{Discovered Biological Regimes via Kernel CPD ($K=4$)}
 \label{tab:phases}
+\vspace{2pt}
 \resizebox{\columnwidth}{!}{%
 \begin{tabular}{lccccc}
 \hline
@@ -127,16 +142,18 @@ Configured with $K=4$ structural breakpoints, dynamic programming optimization u
 \hline
 \end{tabular}%
 }
-\end{table}
+\end{minipage}
+\vspace{0.6em}
 
 \subsection{Phase Space Trajectory in PCA}
-To model my overall physiological state, we projected $\mathbf{X}_{\text{scaled}}$ into a 2D space using Principal Component Analysis (PCA). The first two principal components capture \textbf{$78.3\%$ of the total variance} ($\text{PC1}=50.5\%$, $\text{PC2}=27.8\%$). 
+We originally have 4 lineage series. Looking separately at those lineages does not allow us to see my biological state at a glance. That is why the goal is to reduce the 4 dimensions into 2 main components and see if my recovery can be plotted in 2D and modeled in clusters.
 
-Looking at the component loadings reveals what each axis represents: $\text{PC1}$ has high positive weights for platelets ($+0.648$), hemoglobin ($+0.525$), and neutrophils ($+0.482$), measuring overall bone marrow production. In contrast, $\text{PC2}$ is dominated almost entirely by lymphocytes ($+0.841$) with near-zero weights for myeloid cells (neutrophils $-0.051$, platelets $-0.045$), reflecting the much slower recovery of the adaptive immune system.
+We projected $\mathbf{X}_{\text{scaled}}$ into a 2D space using Principal Component Analysis (PCA). The first two principal components capture \textbf{$78.3\%$ of the total variance} ($\text{PC1}=50.5\%$, $\text{PC2}=27.8\%$).
 
-Connecting sequential blood tests with directional arrows creates a trajectory over time (Fig.~\ref{fig:unsupervised_models}B). When the disease debuted, my counts collapsed downward. However, during recovery, the body does not simply return along the same path because different cell lines recover at different speeds: neutrophils and platelets recover relatively fast, while lymphocytes take over a year. As a result, the trajectory forms a wide \textbf{counter-clockwise closed recovery loop}. By Day $+1044$ (yellow star), the path returns right back to the cluster of healthy pre-disease tests from 2022.
+Looking at the component loadings shows that $\text{PC1}$ has high positive weights for platelets ($+0.648$), hemoglobin ($+0.525$), and neutrophils ($+0.482$). In contrast, $\text{PC2}$ is dominated almost entirely by lymphocytes ($+0.841$) with near-zero weights for myeloid cells (neutrophils $-0.051$, platelets $-0.045$). $\text{PC1}$ represents bone marrow functioning or, as doctors call it, cellularity. That is because when aplasia depletes the bone marrow, all three lineages decrease together and vice versa, making $\text{PC1}$ very negative and then increasing throughout my recovery. $\text{PC2}$ clearly explains how the recovery of the 4th lineage, lymphocytes, is decoupled from the others because of cyclosporine.
 
-Finally, applying $K$-means clustering ($k=4$) to this 2D space grouped the data points into the distinct stages of this loop (Silhouette score $s=0.484$). This confirms and reinforces the phases found by the changepoint model in the previous section, showing from a different perspective that the recovery followed a clear, organized biological path.
+Applying $K$-means clustering ($k=4$) to this 2D space grouped the data points into the different stages of my disease (Silhouette score $s=0.484$). This confirms and reinforces the phases found by the KernelCPD model in the previous section, showing from a different perspective that the recovery followed a clear, organized biological path. Moreover, if we connect the points with arrows following the time trajectory, we can clearly see the path almost creating a loop, starting when I was healthy and ending today, where I am theoretically stable and healthy (Fig.~\ref{fig:unsupervised_models}B). At disease onset, the data points move further to the left (negative $\text{PC1}$); after engraftment they move back to the right (meaning that my cellularity is recovering). $\text{PC2}$ separates the recovery trajectory from the collapse phase, thereby forming this closed loop. Finally, by Day $+1044$ (yellow star), the path returns right back to the cluster of healthy pre-disease tests from 2022.
+
 
 
 % =========================================================================
@@ -153,7 +170,7 @@ On a personal level, analyzing this dataset provided an unexpected sense of clos
 % SECTION 6: GENERATIVE AI STATEMENT (1 brief paragraph, mandatory by UPF)
 % =========================================================================
 \section*{Generative AI Statement}
-In accordance with course guidelines, I used Google DeepMind's Antigravity assistant as a pair-programming partner during this project. Specifically, the AI assisted with drafting Python regular expressions for extracting tables from the 162 medical PDFs, writing initial Matplotlib plotting scripts, and setting up the IEEE LaTeX conference template. Functions where AI generated initial drafts are commented with \texttt{\#AI} or \texttt{\#AI (edited)} in the code repository. All underlying medical records belong to me, and all data cleaning decisions, parameter choices, analytical interpretations, and written text were authored and verified by me.
+In accordance with course guidelines, I used Google DeepMind's Antigravity assistant as a pair-programming partner during this project. Specifically, the AI assisted with drafting Python regular expressions for extracting tables from the 162 medical PDFs, writing initial Matplotlib plotting scripts, and setting up the IEEE LaTeX conference template. Functions where AI generated initial drafts are commented with \texttt{\#AI} or \texttt{\#AI (edited)} in the code repository. All underlying medical records belong to me, and all data cleaning decisions, parameter choices, analytical interpretations, and written text were conducted exclusively by me.
 
 % =========================================================================
 % REPOSITORY (Mandatory by UPF)
