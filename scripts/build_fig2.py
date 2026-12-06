@@ -42,9 +42,40 @@ for i in range(len(bkp_indices)):
     ax.axvspan(start_d, end_d, color=colors[i], alpha=0.55, zorder=0)
 
 # Multi-lineage normalized time series
-ax.plot(dates, df_hemo['hemoglobina'] / 15.0, color='#b2182b', label=r'Hb (ref: $15\ \mathrm{g/dL}$)', lw=1.35)
-ax.plot(dates, df_hemo['neutrofils'] / 5.0, color='#005a32', label=r'ANC (ref: $5.0 \times 10^9/\mathrm{L}$)', lw=1.2)
-ax.plot(dates, df_hemo['plaquetes'] / 200.0, color='#542788', label=r'PLT (ref: $200 \times 10^9/\mathrm{L}$)', lw=1.2)
+hb_norm = df_hemo['hemoglobina'] / 15.0
+anc_norm = df_hemo['neutrofils'] / 5.0
+plt_norm = df_hemo['plaquetes'] / 200.0
+ax.plot(dates, hb_norm, color='#b2182b', label=r'Hb (ref: $15\ \mathrm{g/dL}$)', lw=1.35)
+ax.plot(dates, anc_norm, color='#005a32', label=r'ANC (ref: $5.0 \times 10^9/\mathrm{L}$)', lw=1.2)
+ax.plot(dates, plt_norm, color='#542788', label=r'PLT (ref: $200 \times 10^9/\mathrm{L}$)', lw=1.2)
+
+# Overlay Isolation Forest / LOF multi-parametric outlier shocks
+anom_mask = df_hemo['is_anomaly_iso'].astype(bool)
+anom_y = np.maximum.reduce([hb_norm[anom_mask], anc_norm[anom_mask], plt_norm[anom_mask]])
+ax.scatter(
+    dates[anom_mask], anom_y,
+    marker='D', s=32, color='#d7191c', edgecolor='black', linewidth=0.7,
+    zorder=5, label='Outlier Shocks (Isolation Forest)'
+)
+
+# Annotate key acute shocks cleanly away from regime badges
+for _, row in df_hemo[anom_mask].iterrows():
+    d_tx = int(row['days_from_transplant'])
+    y_val = max(row['hemoglobina'] / 15.0, row['neutrofils'] / 5.0, row['plaquetes'] / 200.0)
+    if d_tx == 60:
+        ax.annotate(
+            'G-CSF/CsA (+60d)', (row['date'], y_val),
+            xytext=(24, 14), textcoords='offset points',
+            fontsize=6.3, fontweight='bold', color='#a50f15',
+            arrowprops=dict(arrowstyle='->', color='#a50f15', lw=0.65), zorder=6
+        )
+    elif d_tx == 705:
+        ax.annotate(
+            'EBV (+705d)', (row['date'], y_val),
+            xytext=(0, 10), textcoords='offset points', ha='center',
+            fontsize=6.3, fontweight='bold', color='#a50f15',
+            arrowprops=dict(arrowstyle='->', color='#a50f15', lw=0.65), zorder=6
+        )
 
 # Changepoint dashed boundaries
 for b in bkp_indices[:-1]:
@@ -62,14 +93,14 @@ badge_x = [
 ]
 
 for i in range(5):
-    ax.text(badge_x[i], 2.9, badge_nums[i], ha='center', va='center', fontsize=8.0, fontweight='bold',
+    ax.text(badge_x[i], 3.05, badge_nums[i], ha='center', va='center', fontsize=8.0, fontweight='bold',
             color='#1a1a1a',
             bbox=dict(boxstyle='circle,pad=0.28', facecolor='white', edgecolor='#555555', alpha=0.96, lw=0.8))
 
 ax.xaxis.set_major_locator(mdates.YearLocator())
 ax.xaxis.set_major_formatter(mdates.DateFormatter('%Y'))
 ax.set_ylabel(r'Normalized Count ($x / x_{\mathrm{ref}}$)', fontsize=8.5)
-ax.set_ylim(-0.05, 3.4)
+ax.set_ylim(-0.05, 3.68)
 ax.grid(True, linestyle=':', alpha=0.35)
 
 # Explanatory title & subtitle with perfect alignment
@@ -78,7 +109,7 @@ ax.set_title('A. Regimes Discovered by Kernel CPD (ARI = 0.976)\n' +
              '4: Consolidation   5: Homeostasis',
              loc='left', fontweight='bold', fontsize=7.2, linespacing=1.25)
 
-ax.legend(loc='upper left', bbox_to_anchor=(0.02, 0.77), framealpha=0.92, fontsize=6.8)
+ax.legend(loc='upper left', bbox_to_anchor=(0.02, 0.78), framealpha=0.92, fontsize=6.5)
 
 # =========================================================================
 # PANEL B: PCA Phase Portrait & Recovery Loop

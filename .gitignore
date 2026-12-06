@@ -11,6 +11,23 @@ Informes/
 # Scratch scripts and intermediate prototyping
 scratch/
 
+# Local Real-Time & Comparative Experiments (Excluded from GitHub repository)
+src/04_Real_Time_Online_Changepoint_Detection.ipynb
+figures/fig4*
+figures/realtime_classification.gif
+scripts/build_notebook_04.py
+scripts/execute_notebook_04.py
+scripts/generate_classification_gif.py
+scripts/generate_figure_4.py
+data/*leukemia*
+scratch/*
+
+# Unrelated poster assets & local backups (Excluded to keep repo clean)
+paper/*poster*
+scripts/generate_poster_results_figures.py
+paper/main_backup_*.tex
+
+
 # Python & Jupyter caches
 __pycache__/
 *.pyc

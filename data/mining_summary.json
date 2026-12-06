@@ -50,6 +50,174 @@
   },
   "anomaly_detection": {
     "isolation_forest_count": 6,
-    "lof_count": 6
+    "lof_count": 6,
+    "if_lof_agreement_count": 72,
+    "if_lof_agreement_pct": 97.3,
+    "flagged_observations": [
+      {
+        "date": "2023-07-05",
+        "days_from_transplant": -127,
+        "hb": 11.7,
+        "anc": 1.0,
+        "lymph": 3.0,
+        "plt": 51.0,
+        "is_if": true,
+        "is_lof": false,
+        "iso_score": -0.0242,
+        "mahalanobis": 2.69,
+        "ar1_shock_sigma": 2.37
+      },
+      {
+        "date": "2024-01-08",
+        "days_from_transplant": 60,
+        "hb": 7.4,
+        "anc": 7.3,
+        "lymph": 0.5,
+        "plt": 123.0,
+        "is_if": true,
+        "is_lof": true,
+        "iso_score": -0.0579,
+        "mahalanobis": 3.25,
+        "ar1_shock_sigma": 2.59
+      },
+      {
+        "date": "2024-06-07",
+        "days_from_transplant": 211,
+        "hb": 12.8,
+        "anc": 5.9,
+        "lymph": 0.2,
+        "plt": 136.0,
+        "is_if": false,
+        "is_lof": true,
+        "iso_score": 0.061,
+        "mahalanobis": 1.62,
+        "ar1_shock_sigma": 2.09
+      },
+      {
+        "date": "2025-10-02",
+        "days_from_transplant": 693,
+        "hb": 14.8,
+        "anc": 14.3,
+        "lymph": 1.0,
+        "plt": 138.0,
+        "is_if": true,
+        "is_lof": true,
+        "iso_score": -0.0727,
+        "mahalanobis": 4.83,
+        "ar1_shock_sigma": 5.45
+      },
+      {
+        "date": "2025-10-14",
+        "days_from_transplant": 705,
+        "hb": 14.1,
+        "anc": 15.8,
+        "lymph": 0.6,
+        "plt": 165.0,
+        "is_if": true,
+        "is_lof": true,
+        "iso_score": -0.1251,
+        "mahalanobis": 5.26,
+        "ar1_shock_sigma": 3.82
+      },
+      {
+        "date": "2026-02-25",
+        "days_from_transplant": 839,
+        "hb": 14.5,
+        "anc": 5.9,
+        "lymph": 1.8,
+        "plt": 138.0,
+        "is_if": true,
+        "is_lof": true,
+        "iso_score": -0.0137,
+        "mahalanobis": 2.12,
+        "ar1_shock_sigma": 2.68
+      },
+      {
+        "date": "2026-03-03",
+        "days_from_transplant": 845,
+        "hb": 15.1,
+        "anc": 2.4,
+        "lymph": 1.6,
+        "plt": 234.0,
+        "is_if": true,
+        "is_lof": true,
+        "iso_score": -0.0679,
+        "mahalanobis": 4.04,
+        "ar1_shock_sigma": 3.96
+      }
+    ]
+  },
+  "changepoints_comparison": {
+    "rbf": {
+      "ari": 0.9757,
+      "dates": [
+        "2023-08-25",
+        "2023-10-30",
+        "2024-03-05",
+        "2025-01-13"
+      ],
+      "days_from_transplant": [
+        -76,
+        -10,
+        117,
+        431
+      ]
+    },
+    "linear_l2": {
+      "ari": 0.7308,
+      "dates": [
+        "2023-07-05",
+        "2023-10-30",
+        "2024-03-05",
+        "2025-09-05"
+      ],
+      "days_from_transplant": [
+        -127,
+        -10,
+        117,
+        666
+      ]
+    }
+  },
+  "time_series_course_techniques": {
+    "autocorrelation_and_ar1": {
+      "hemoglobin_hb": {
+        "r1": 0.95,
+        "r2": 0.929,
+        "beta0": 0.623,
+        "beta1": 0.944,
+        "rmse": 0.895,
+        "nrmse_pct": 9.4
+      },
+      "anc_neutrophils": {
+        "r1": 0.486,
+        "r2": 0.199,
+        "beta0": 1.097,
+        "beta1": 0.487,
+        "rmse": 2.32,
+        "nrmse_pct": 14.8
+      },
+      "lymphocytes_abs": {
+        "r1": 0.914,
+        "r2": 0.864,
+        "beta0": 0.079,
+        "beta1": 0.903,
+        "rmse": 0.319,
+        "nrmse_pct": 11.0
+      },
+      "platelets_plt": {
+        "r1": 0.854,
+        "r2": 0.806,
+        "beta0": 13.793,
+        "beta1": 0.851,
+        "rmse": 27.307,
+        "nrmse_pct": 11.8
+      }
+    },
+    "dtw_post_hsct": {
+      "anc_vs_hb": 11.56,
+      "anc_vs_plt": 8.84,
+      "plt_vs_hb": 6.47
+    }
   }
 }
